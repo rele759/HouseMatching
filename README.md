@@ -21,6 +21,20 @@ Never Go Broker: buying and selling apartments without an agent.
 
 5. Open http://localhost:3000
 
+## Database table
+
+Run once in the Supabase SQL Editor:
+
+```sql
+create table apartments (
+    id      bigint generated always as identity primary key,
+    address text not null,
+    price   integer not null,
+    rooms   numeric not null
+);
+alter table apartments enable row level security;
+```
+
 ## Pull request policy
 
 - Each team member works on a separate branch.

@@ -7,5 +7,31 @@
   <body>
     <h1>Never Go Broker</h1>
     <p>Buy and sell apartments directly, without an agent.</p>
+
+    <h2>Apartments</h2>
+    <ul id="apartments"></ul>
+    <p id="message">Loading...</p>
+
+    <script>
+      const list = document.getElementById("apartments");
+      const message = document.getElementById("message");
+
+      async function loadApartments() {
+        const response = await fetch("/api/apartments");
+        if (!response.ok) throw new Error(response.status);
+        const apartments = await response.json();
+
+        for (const apartment of apartments) {
+          const item = document.createElement("li");
+          item.textContent = `${apartment.address}, ${apartment.rooms} rooms, ₪${apartment.price}`;
+          list.append(item);
+        }
+        message.textContent = apartments.length ? "" : "No apartments yet.";
+      }
+
+      loadApartments().catch(() => {
+        message.textContent = "Could not load apartments.";
+      });
+    </script>
   </body>
 </html>
