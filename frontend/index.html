@@ -8,6 +8,14 @@
     <h1>Never Go Broker</h1>
     <p>Buy and sell apartments directly, without an agent.</p>
 
+    <h2>Add an apartment</h2>
+    <form id="add-form">
+      <input name="address" placeholder="Address" required>
+      <input name="price" type="number" min="1" placeholder="Price" required>
+      <input name="rooms" type="number" min="1" step="0.5" placeholder="Rooms" required>
+      <button>Add</button>
+    </form>
+
     <h2>Apartments</h2>
     <ul id="apartments"></ul>
     <p id="message">Loading...</p>
@@ -31,6 +39,18 @@
 
       loadApartments().catch(() => {
         message.textContent = "Could not load apartments.";
+      });
+
+      document.getElementById("add-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const apartment = Object.fromEntries(new FormData(event.target));
+        const response = await fetch("/api/apartments", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(apartment),
+        });
+        if (response.ok) location.reload();
+        else alert("Could not add the apartment.");
       });
     </script>
   </body>
