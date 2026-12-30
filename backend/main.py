@@ -1,7 +1,7 @@
 import os
 
 import psycopg
-from fastapi import FastAPI
+from fastapi import FastAPI,HTTPException
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 
@@ -34,3 +34,14 @@ def add_apartment(apartment: NewApartment):
             (apartment.address, apartment.price, apartment.rooms),
         )
     return {"status": "ok"}
+
+@app.delete("/api/apartments/{apartment_id}")
+def delete_apartment(apartment_id: int):
+    with connect_to_database() as connection:
+        result = connection.execute(
+            "delete from apartments where id = %s", (apartment_id,)
+        )
+        if result.rowcount == 0:
+            raise HTTPException(status_code=404, detail="Apartment not found")
+    return {"status": "ok"}
+    

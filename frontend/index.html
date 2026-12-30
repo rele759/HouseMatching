@@ -24,6 +24,13 @@
       const list = document.getElementById("apartments");
       const message = document.getElementById("message");
 
+      async function deleteApartment(id) {
+        if (!confirm("Delete this apartment?")) return;
+        const response = await fetch(`/api/apartments/${id}`, { method: "DELETE" });
+        if (response.ok) location.reload();
+        else alert("Could not delete the apartment.");
+      }
+
       async function loadApartments() {
         const response = await fetch("/api/apartments");
         if (!response.ok) throw new Error(response.status);
@@ -32,6 +39,11 @@
         for (const apartment of apartments) {
           const item = document.createElement("li");
           item.textContent = `${apartment.address}, ${apartment.rooms} rooms, ₪${apartment.price}`;
+          const deleteButton = document.createElement("button");
+          deleteButton.textContent = "Delete";
+          deleteButton.addEventListener("click", () => deleteApartment(apartment.id));
+          item.append(" ", deleteButton);
+      
           list.append(item);
         }
         message.textContent = apartments.length ? "" : "No apartments yet.";
